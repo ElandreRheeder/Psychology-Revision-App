@@ -27,10 +27,14 @@ let filter = 'all';
 let searchTerm = '';
 let arcadeCourse = 'all';
 
+function updateXp() {document.querySelector('#top-xp').textContent=state.xp+' XP';}
 function save() {
-  try { localStorage.setItem(storageKey,JSON.stringify(state)); }
-  catch { storageWorks = false; }
-  document.querySelector('#top-xp').textContent = state.xp+' XP';
+  if(account) saveAccountDrafts();
+  else {
+    try {localStorage.setItem(storageKey,JSON.stringify(state));}
+    catch {storageWorks=false;}
+  }
+  updateXp();
 }
 const e = value => String(value ?? '').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const localDay = (date=new Date()) => [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');
@@ -47,6 +51,9 @@ function earn(key,points) {
   const added = Math.max(0,points-alreadyEarned);
   state.earned[key] = Math.max(points,alreadyEarned);
   state.xp += added;
+  if(added&&!key.startsWith('question:')&&!key.startsWith('lesson:')) {
+    trackActivity('award',key,{points});
+  }
   save();
   return added;
 }
@@ -121,7 +128,7 @@ function world(course) {
     (tasks.length?'<section class="section">'+sectionTitle('Chapter challenge')+'<div class="grid two"><div class="panel dark"><h3>Boss quiz</h3><p>Up to eight questions across this chapter. Score at least 75% to clear it.</p>'+btn('Challenge the boss','boss','gold',course.id)+'</div><div class="panel"><h3>Exam practice</h3><p class="muted">Write an answer, reveal the plan and check it against the assessment objectives.</p>'+link('Open exam tasks','exam/'+course.id,'light')+'</div></div></section>':'');
 }
 function lessonPage(item) {
-  if(!state.visited[item.id] || state.last!==item.id) {state.visited[item.id]=true;state.last=item.id;save();}
+  if(!state.visited[item.id] || state.last!==item.id) {state.visited[item.id]=true;state.last=item.id;trackActivity('visit',item.id);save();}
   const course=courseById.get(item.course);
   const group=byCourse(item.course);
   const next=group[group.indexOf(item)+1];
@@ -189,6 +196,7 @@ function answer(index) {
     state.days[localDay()]=true;
     save();
   }
+  trackActivity('answer',item.id,{choice:item.options[index],hint:run.hint,combo:run.combo});
   render(false);
   document.querySelector('#quiz-feedback')?.focus();
 }
@@ -204,6 +212,7 @@ function advanceQuiz() {
   }
   run.finish=true;
   if(run.mode==='lesson') {
+    trackActivity('lesson',run.source,{points:run.score});
     state.best[run.source]=Math.max(state.best[run.source]||0,run.score);
     run.gain+=earn('lesson:'+run.source,run.score===run.pool.length?20:5);
   }
@@ -357,7 +366,7 @@ function progressPage() {
     '<section class="section grid two"><div class="panel"><h2>Spaced-review queue</h2><p class="muted">'+due().length+' due now · '+state.stats.correct+' of '+state.stats.total+' quiz answers correct</p>'+btn('Review due questions','review')+'</div>'+
     '<div class="panel"><h2>Bookmarked lessons</h2>'+(saved.length?'<ul>'+saved.map(item=>'<li><a class="inline" href="#lesson/'+item.id+'">'+e(item.title)+'</a></li>').join('')+'</ul>':'<p class="muted">Bookmark any lesson to find it here.</p>')+'</div></section>'+
     '<section class="section">'+sectionTitle('Badges',badges.filter(item=>item[2]()).length+' of '+badges.length+' earned')+'<div class="grid badge-grid">'+badges.map(([name,description,unlocked])=>'<div class="panel badge '+(unlocked()?'':'locked')+'">'+tag(unlocked()?'Earned':'To unlock',unlocked()?'green':'')+'<p><b>'+e(name)+'</b></p><p class="muted">'+e(description)+'</p></div>').join('')+'</div></section>'+
-    '<section class="section panel"><h2>How progress is saved</h2><p class="muted">'+(storageWorks?'Experience, bookmarks and drafts are stored in this browser on this device.':'Storage is unavailable in this browser. Progress is available for the current session.')+' Quiz answers earn up to 10 XP per question. Revisit a missed answer today or a correct answer after a spaced interval.</p></section>';
+    '<section class="section panel"><h2>How progress is saved</h2><p class="muted">'+(account?'Signed-in progress and bookmarks sync to your account. Exam drafts stay in this browser.':storageWorks?'Guest progress, bookmarks and drafts stay in this browser.':'Storage is unavailable in this browser. Progress is available for the current session.')+' Quiz answers earn up to 10 XP per question. Revisit a missed answer today or a correct answer after a spaced interval.</p></section>';
 }
 function sourcesPage() {
   return banner('Teacher and student reference','Sources and course scope','Pearson Edexcel International A Level Psychology, specification Issue 6 for assessment from January 2026.')+
@@ -393,9 +402,12 @@ function render(navigate=true) {
     exam:examPage,
     write:()=>task?writePage(task):examPage(),
     progress:progressPage,
+    account:accountPage,
+    leaderboard:leaderboardPage,
     sources:sourcesPage
   };
   main.innerHTML=(Object.hasOwn(pages,page)?pages[page]:home)();
+  renderAccountNav();
   const section=page==='play'?'arcade':page==='write'?'exam':['world','lesson',''].includes(page)?'home':page;
   for(const a of document.querySelectorAll('.top nav a')) {
     if(a.hash==='#'+section) a.setAttribute('aria-current','page');
@@ -408,7 +420,11 @@ function render(navigate=true) {
 }
 function focusFeedback() {document.querySelector('#quiz-feedback,#game-feedback')?.focus();}
 const actions = {
-  star:id=>{if(state.starred[id]) delete state.starred[id]; else state.starred[id]=true;save();render(false);document.querySelector('[data-action="star"]')?.focus();},
+  star:id=>{if(state.starred[id]) delete state.starred[id]; else state.starred[id]=true;trackActivity('bookmark',id,{active:!!state.starred[id]});save();render(false);document.querySelector('[data-action="star"]')?.focus();},
+  'random-alias':randomiseAlias,
+  'account-logout':signOutAccount,
+  'account-sync':()=>flushActivity(),
+  'board-refresh':()=>loadBoard(),
   'lesson-quiz':id=>beginQuiz('lesson',id),
   boss:id=>beginQuiz('boss',id),
   daily:()=>beginQuiz('daily'),
@@ -463,3 +479,4 @@ document.addEventListener('keydown',event=>{
 window.addEventListener('hashchange',()=>render());
 save();
 render();
+initialiseAccounts();

@@ -15,16 +15,42 @@
 @media(max-width:940px){.worlds{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{padding:32px;min-height:315px}.world{min-height:194px}.world h3{min-height:0}.three{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:680px){.top{flex-wrap:wrap;gap:8px;padding:12px 15px}.top nav{order:3;width:100%;justify-content:space-between;gap:2px}.top nav a{font-size:14px;padding:7px 9px}.brand{font-size:20px}main,.footer{width:calc(100% - 28px)}main{margin-top:18px}.hero{grid-template-columns:1fr;padding:27px 22px;min-height:0}.hero h1{font-size:43px}.hero p{font-size:17px}.orbit{display:none}.section{margin-top:25px}.section-head{display:block}.section-head p{margin-top:5px}.two,.three,.lesson-grid{grid-template-columns:1fr}.stat-grid,.badge-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.worlds{gap:9px}.world{padding:12px;min-height:200px}.world h3{font-size:21px;overflow-wrap:anywhere}.panel{padding:16px}.world .world-icon{width:32px;height:32px;font-size:19px}.world .tag{font-size:12px}.world-top{gap:4px}.page-banner{padding:18px}.footer{flex-wrap:wrap}.road a{gap:8px;padding:10px;grid-template-columns:33px 1fr auto}.road .number{width:31px;height:31px}.road h3{font-size:18px}.road p{font-size:14px}.road .tag{font-size:11px;padding:3px 5px}.match{gap:8px}.match .option{font-size:14px}.match .option kbd{display:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+.header-actions{display:flex;align-items:center;gap:8px}
+.top nav a[hidden],.account-link[hidden]{display:none}
+.account-link{display:flex;align-items:center;gap:7px;min-height:39px;padding:5px 9px;border:1px solid #485b7d;border-radius:10px;color:#fff;text-decoration:none;font-weight:750;font-size:15px;white-space:nowrap}
+.account-link:hover{background:#2b3d64}.account-link span:last-child{max-width:11ch;overflow:hidden;text-overflow:ellipsis}
+.avatar{position:relative;display:inline-grid;place-items:center;flex:none;width:32px;height:32px;border-radius:34%;background:var(--avatar-bg,#c4eddb);font-size:20px;line-height:1;box-shadow:inset 0 0 0 1px #192d4b18}
+.avatar>b{position:absolute;bottom:-3px;right:-3px;display:grid;place-items:center;border:2px solid white;background:#21375f;color:#ffd16a;border-radius:50%;width:15px;height:15px;font:700 11px/1 var(--body)}
+.avatar.avatar-large{width:88px;height:88px;font-size:53px}.avatar-large>b{width:27px;height:27px;font-size:17px}
+.account-tabs{margin-bottom:14px}.account-form{display:grid;gap:14px}.account-form>*+*{margin-top:0}
+.account-form h2,.profile-card h2{font-size:27px}
+.field{display:grid;gap:5px;font-weight:700;min-width:0}
+.field .search{width:100%;font-weight:500}.form-note,.account-note{color:var(--muted);font-size:15px;min-height:1.4em}
+.profile-grid{display:grid;grid-template-columns:1fr 1fr .85fr;gap:9px}.alias-builder{display:grid;gap:12px;padding:13px;background:#edf2fc;border-radius:11px}
+.alias-builder output{padding:3px 10px;background:#fff;border-radius:99px;color:var(--navy);font-weight:750;overflow-wrap:anywhere}
+.alias-builder .btn{min-height:32px;font-size:14px;padding:5px 9px}
+.avatar-builder{display:grid;grid-template-columns:100px 1fr;gap:10px;align-items:center;padding:12px 13px;background:#edf2fc;border-radius:11px}
+.avatar-fields{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;min-width:0}
+.avatar-fields .search{padding-inline:6px;font-size:15px}
+.join-board{display:flex;align-items:flex-start;gap:9px;padding:6px 0}.join-board input{width:18px;height:18px;margin-top:4px;accent-color:var(--green);flex:none}
+.profile-identity,.rank-player{display:flex;align-items:center;gap:13px}
+.points{font:700 38px/1.15 var(--heading);color:var(--navy);margin:4px 0}
+.ranking-table th:last-child,.ranking-table td:last-child{text-align:right}.ranking-table td{vertical-align:middle}
+.ranking-table .ranking-you{background:var(--mint)}.ranking-table{min-width:280px}
+@media(max-width:850px){.top nav a{padding-inline:7px}.account-link span:last-child{max-width:8ch}}
+@media(max-width:730px){.top{flex-wrap:wrap}.top nav{order:3;width:100%;justify-content:space-between}}
+@media(max-width:440px){.brand small{font-size:9px}.brand{gap:7px;font-size:17px}.brand-mark{width:32px;height:32px;font-size:21px}.header-actions{gap:4px}.account-link,.xp-pill{padding-inline:6px;font-size:13px}.account-link .avatar{width:23px;height:23px;font-size:15px}.top nav a{font-size:12px;padding-inline:4px}.avatar-builder{grid-template-columns:1fr}.avatar-builder [data-avatar-preview]{justify-self:center}.profile-grid{grid-template-columns:1fr 1fr}.profile-grid .field:last-child{grid-column:1/-1}}
 </style>
 </head>
-<body>
+<body data-accounts="off">
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <a class="brand" href="#home"><span class="brand-mark" aria-hidden="true">Ψ</span><span>Psychology Quest<small>PEARSON EDEXCEL IA2</small></span></a>
   <nav aria-label="Main navigation">
-    <a href="#home">Quest map</a><a href="#arcade">Arcade</a><a href="#exam">Exam lab</a><a href="#progress">Progress</a>
+    <a href="#home">Quest map</a><a href="#arcade">Arcade</a><a href="#exam">Exam lab</a><a href="#progress">Progress</a><a id="leaderboard-nav" href="#leaderboard" hidden>Leaderboard</a>
   </nav>
-  <button class="xp-pill" data-go="progress" aria-label="View progress"><span aria-hidden="true">✦</span> <b id="top-xp">0 XP</b></button>
+  <div class="header-actions"><a id="account-nav" class="account-link" href="#account" hidden>Sign in</a>
+  <button class="xp-pill" data-go="progress" aria-label="View progress"><span aria-hidden="true">✦</span> <b id="top-xp">0 XP</b></button></div>
 </header>
 <main id="main" tabindex="-1"></main>
 <footer class="footer"><span>Psychology Quest · Pearson Edexcel IAL revision</span><a href="#sources">Sources &amp; course scope</a></footer>
@@ -553,6 +579,334 @@ const sequences = [
  {title:'Build a content analysis',items:['Define sources and units of analysis','Draft and pilot operational coding rules','Apply the codes and check agreement','Summarise frequencies and discuss their implications'],why:'Clear sourcing and codes precede consistent analysis and interpretation.'}
 ];
 </script>
+<script>const aliasAdjectives = [
+  'Bright', 'Cosmic', 'Curious', 'Daring', 'Dreamy', 'Electric', 'Fearless', 'Frosty',
+  'Golden', 'Happy', 'Lucky', 'Lunar', 'Mighty', 'Neon', 'Nimble', 'Noble',
+  'Pixel', 'Quiet', 'Rapid', 'Silver', 'Sleepy', 'Sly', 'Solar', 'Swift', 'Velvet', 'Wild'
+];
+const aliasNouns = [
+  'Alpaca', 'Axolotl', 'Badger', 'Capybara', 'Comet', 'Dragon', 'Falcon', 'Firefly',
+  'Fox', 'Gecko', 'Koala', 'Lynx', 'Manta', 'Meteor', 'Octopus', 'Otter',
+  'Owl', 'Panda', 'Penguin', 'Quokka', 'Raven', 'Robot', 'Sloth', 'Tiger', 'Turtle', 'Wolf'
+];
+const avatarCharacters = {
+  fox: ['🦊', 'Fox'], owl: ['🦉', 'Owl'], robot: ['🤖', 'Robot'], octopus: ['🐙', 'Octopus'],
+  cat: ['🐱', 'Cat'], frog: ['🐸', 'Frog'], panda: ['🐼', 'Panda'], penguin: ['🐧', 'Penguin']
+};
+const avatarColours = {
+  mint: ['#c4eddb', 'Mint'], violet: ['#e2d6ff', 'Violet'], gold: ['#ffdfa4', 'Gold'],
+  sky: ['#cde4ff', 'Sky'], rose: ['#ffcfdb', 'Rose'], peach: ['#ffd9c4', 'Peach']
+};
+const avatarEmblems = {
+  star: ['✦', 'Star'], moon: ['☾', 'Moon'], bolt: ['ϟ', 'Lightning'], spiral: ['◎', 'Orbit'], psi: ['Ψ', 'Psi']
+};
+const defaultAvatar = {character:'fox', colour:'mint', emblem:'star'};
+function makeAlias(adjective, noun, number='') {
+  return aliasAdjectives.includes(adjective) && aliasNouns.includes(noun) &&
+    typeof number==='string' && /^\d{0,2}$/.test(number) ? adjective+noun+number : '';
+}
+function validAvatar(avatar) {
+  return avatar && typeof avatar.character==='string' && typeof avatar.colour==='string' &&
+    typeof avatar.emblem==='string' && Object.hasOwn(avatarCharacters,avatar.character) &&
+    Object.hasOwn(avatarColours,avatar.colour) && Object.hasOwn(avatarEmblems,avatar.emblem);
+}
+</script>
+<script>const accountsEnabled=document.body?.dataset.accounts==='on';
+let account=null;
+let accountReady=!accountsEnabled;
+let pendingActivity=[];
+let syncTimer=null;
+let syncWork=null;
+let syncLabel='';
+let board=null;
+let boardRequest=null;
+let accountError='';
+
+async function accountApi(path,data,{keepalive=false}={}) {
+  const response=await fetch('/api/'+path,{
+    credentials:'same-origin',
+    cache:'no-store',
+    headers:{
+      ...(data===undefined?{}:{'Content-Type':'application/json'}),
+      ...(account?{'X-Quest-Account':account.id}:{})
+    },
+    ...(data===undefined?{}:{method:'POST',body:JSON.stringify(data),keepalive})
+  });
+  const result=await response.json();
+  if(!response.ok) {
+    const error=new Error(result.error||'The app could not complete that request.');
+    error.status=response.status;
+    throw error;
+  }
+  return result;
+}
+function privateStorage(storage,key,fallback) {
+  try {return JSON.parse(storage.getItem(key))??fallback;}
+  catch {return fallback;}
+}
+const draftKey = () => storageKey+'-drafts-'+account.id;
+const pendingKey = () => storageKey+'-pending-'+account.id;
+function saveAccountDrafts() {
+  try { localStorage.setItem(draftKey(),JSON.stringify(state.written)); }
+  catch { storageWorks=false; }
+}
+function savePending() {
+  try {sessionStorage.setItem(pendingKey(),JSON.stringify(pendingActivity));}catch {}
+}
+function updateSyncLabel(message) {
+  syncLabel=message;
+  const line=document.querySelector('#sync-label');
+  if(line) line.textContent=message;
+}
+function trackActivity(kind,key,fields={}) {
+  if(!account) return;
+  pendingActivity.push({id:crypto.randomUUID(),kind,key,day:localDay(),...fields});
+  savePending();
+  updateSyncLabel('Saving progress…');
+  clearTimeout(syncTimer);
+  syncTimer=setTimeout(()=>flushActivity(),180);
+}
+function flushActivity() {
+  if(syncWork) return syncWork;
+  if(!account||!pendingActivity.length) return Promise.resolve(true);
+  const id=account.id;
+  updateSyncLabel('Saving progress…');
+  syncWork=(async()=>{
+    try {
+      while(account?.id===id&&pendingActivity.length) {
+        const events=pendingActivity.slice(0,50);
+        const result=await accountApi('activity',{events},{keepalive:true});
+        if(account?.id!==id) return false;
+        pendingActivity.splice(0,events.length);
+        savePending();
+        account.points=result.points;
+        board=null;
+        if(!pendingActivity.length) {
+          const written=state.written;
+          state={...emptyState(),...result.progress,written};
+          updateXp();
+        }
+      }
+      updateSyncLabel('Progress synced');
+      return true;
+    } catch(error) {
+      if(account?.id===id) updateSyncLabel(error.status===401?'Session expired. Sign in again to sync.':'Progress is waiting to sync on this device.');
+      return false;
+    }
+  })().finally(()=>{syncWork=null;});
+  return syncWork;
+}
+function switchAccount(result) {
+  account=result.student;
+  board=null;
+  run=null;
+  accountError='';
+  if(account) {
+    const written=privateStorage(localStorage,draftKey(),{});
+    const queued=privateStorage(sessionStorage,pendingKey(),[]);
+    pendingActivity=Array.isArray(queued)?queued:[];
+    state={...emptyState(),...result.progress,written};
+    updateSyncLabel(pendingActivity.length?'Saving progress…':'Progress synced');
+    if(pendingActivity.length) flushActivity();
+  } else {
+    pendingActivity=[];
+    state=readState();
+    updateSyncLabel('');
+  }
+  updateXp();
+}
+async function initialiseAccounts() {
+  if(!accountsEnabled) return;
+  try {
+    const result=await accountApi('session');
+    if(result.student) switchAccount(result);
+  } catch {
+    accountError='The account service is temporarily unavailable.';
+  }
+  accountReady=true;
+  if(account||['account','leaderboard'].includes(routeParts()[0])) render(false);
+}
+const choiceOptions=(choices,value) => choices.map(([key,label])=>
+  '<option value="'+e(key)+'"'+(key===value?' selected':'')+'>'+e(label)+'</option>').join('');
+const selectField=(name,label,choices,value)=>'<label class="field"><span>'+e(label)+'</span><select name="'+
+  e(name)+'" class="search">'+choiceOptions(choices,value)+'</select></label>';
+const passwordField=(label,autocomplete)=>'<label class="field"><span>'+e(label)+'</span><input name="password" class="search" type="password" required minlength="12" maxlength="128" autocomplete="'+autocomplete+'"></label>';
+const visibilityOption=listed=>'<label class="join-board"><input type="checkbox" name="listed" '+(listed?'checked':'')+
+  '><span>Show my alias and avatar on the class leaderboard</span></label>';
+function avatarBadge(avatar,size='') {
+  const chosen=validAvatar(avatar)?avatar:defaultAvatar;
+  return '<span class="avatar '+size+'" style="--avatar-bg:'+avatarColours[chosen.colour][0]+'" aria-hidden="true">'+
+    '<span>'+avatarCharacters[chosen.character][0]+'</span><b>'+avatarEmblems[chosen.emblem][0]+'</b></span>';
+}
+function avatarFields(avatar) {
+  const options=values=>Object.entries(values).map(([key,value])=>[key,value[1]]);
+  return '<div class="avatar-builder"><div data-avatar-preview>'+avatarBadge(avatar,'avatar-large')+'</div>'+
+    '<div class="avatar-fields">'+selectField('character','Character',options(avatarCharacters),avatar.character)+
+      selectField('colour','Background',options(avatarColours),avatar.colour)+
+      selectField('emblem','Emblem',options(avatarEmblems),avatar.emblem)+'</div></div>';
+}
+function aliasBuilder() {
+  const pairs=values=>values.map(value=>[value,value]);
+  return '<div class="alias-builder"><div class="chips"><strong>Your alias</strong><output data-alias-preview>CuriousOtter</output>'+
+    btn('Surprise me','random-alias','light')+'</div><div class="profile-grid">'+
+    selectField('adjective','First word',pairs(aliasAdjectives),'Curious')+
+    selectField('noun','Second word',pairs(aliasNouns),'Otter')+
+    '<label class="field"><span>Number (optional)</span><input class="search" name="number" maxlength="2" inputmode="numeric" pattern="[0-9]{0,2}" autocomplete="off"></label></div></div>';
+}
+function accountPage() {
+  if(!accountsEnabled) return banner('School edition','Student accounts','Use your school’s hosted Psychology Quest address to sign in or join the class leaderboard.')+link('Keep playing offline','home');
+  if(!accountReady) return banner('Class account','Checking your session','Your account will appear here once connected.');
+  const [,mode]=routeParts();
+  const error='<p id="account-error" class="account-note" role="status">'+e(accountError)+'</p>';
+  if(account) return banner('Class account','Your profile','Build your avatar and choose whether to appear on the leaderboard.')+
+    '<div class="grid two"><section class="panel profile-card"><div class="profile-identity"><div id="profile-avatar">'+avatarBadge(account.avatar,'avatar-large')+
+    '</div><div><h2>'+e(account.alias)+'</h2><p class="muted">'+e(account.className)+'</p></div></div><p id="sync-label" class="muted" role="status">'+e(syncLabel)+'</p>'+
+    '<p>Quiz progress and bookmarks follow your account. Written exam drafts stay in this browser.</p>'+
+    '<div class="actions">'+link('Class leaderboard','leaderboard')+btn('Retry sync','account-sync','light')+btn('Sign out','account-logout','light')+'</div>'+error+'</section>'+
+    '<form id="account-form" data-account-mode="profile" class="panel account-form"><h2>Design your avatar</h2>'+avatarFields(account.avatar)+
+    visibilityOption(account.listed)+'<button class="btn" type="submit">Save profile</button><p class="form-note" role="status"></p></form></div>';
+  const signup=mode==='join';
+  const recover=mode==='recover';
+  const tab=signup?'signup':recover?'recover':'login';
+  const title=signup?'Create your student account':recover?'Reset your passphrase':'Sign in to Psychology Quest';
+  const intro=signup?'Ask your teacher for a class code, then pick the alias and avatar your classmates can see.':
+    recover?'Ask your teacher for a one-time recovery code.':'Save your progress and see how your class is doing.';
+  return '<div class="practice">'+banner('Class account',title,intro)+
+    '<div class="actions account-tabs">'+link('Sign in','account',tab==='login'?'':'light')+
+    link('Join a class','account/join',signup?'':'light')+link('Reset passphrase','account/recover',recover?'':'light')+'</div>'+
+    '<form id="account-form" data-account-mode="'+tab+'" class="panel account-form">'+
+    (signup?'<label class="field"><span>Class code</span><input class="search" name="invite" required maxlength="48" autocomplete="off" autocapitalize="off" spellcheck="false"></label>'+
+      aliasBuilder()+'<h2>Design your avatar</h2>'+avatarFields(defaultAvatar)+visibilityOption(false):
+      recover?'<label class="field"><span>Recovery code</span><input class="search" name="code" required maxlength="48" autocomplete="one-time-code" autocapitalize="off" spellcheck="false"></label>':
+        '<label class="field"><span>Your alias</span><input class="search" name="alias" required maxlength="30" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="CuriousOtter"></label>')+
+    passwordField(signup||recover?'New passphrase (12+ characters)':'Passphrase',signup||recover?'new-password':'current-password')+
+    '<div class="actions"><button type="submit" class="btn gold">'+(signup?'Create account':recover?'Reset and sign in':'Sign in')+'</button>'+
+    link('Play as guest','home','light')+'</div><p class="form-note" role="status">'+e(accountError)+'</p></form></div>';
+}
+function renderAccountNav() {
+  if(!accountsEnabled) return;
+  const link=document.querySelector('#account-nav');
+  const boardLink=document.querySelector('#leaderboard-nav');
+  if(!link||!boardLink) return;
+  link.hidden=false;
+  boardLink.hidden=false;
+  link.innerHTML=account?avatarBadge(account.avatar)+'<span>'+e(account.alias)+'</span>':'<span>Sign in</span>';
+}
+function leaderboardPage() {
+  const description='Earn 10 points the first time you answer each quiz question correctly. Your class sees your alias and avatar if you choose to join.';
+  if(!accountsEnabled) return banner('School edition','Class leaderboard','Open the school-hosted app to see the leaderboard.');
+  if(!account) return banner('Class account','Class leaderboard',description)+link('Sign in to your class','account');
+  if(!board&&!boardRequest) queueMicrotask(loadBoard);
+  const content=board?.error?'<p class="empty">'+e(board.error)+'</p>':board?.entries.length?
+    '<div class="table-wrap"><table class="ranking-table"><thead><tr><th scope="col">Rank</th><th scope="col">Player</th><th scope="col">Quiz points</th></tr></thead><tbody>'+
+    board.entries.map(entry=>'<tr'+(entry.isYou?' class="ranking-you"':'')+'><td>'+entry.rank+'</td><td><div class="rank-player">'+
+      avatarBadge(entry.avatar)+'<strong>'+e(entry.alias)+'</strong>'+(entry.isYou?tag('You','green'):'')+
+      '</div></td><td>'+entry.points+'</td></tr>').join('')+'</tbody></table></div>':
+    '<p class="empty">'+(board?'No one has joined the board and scored yet.':'Loading your class leaderboard…')+'</p>';
+  return banner(account.className,'Class leaderboard',description)+
+    '<section class="panel toolbar"><div><strong>Your quiz points</strong><p class="points">'+(board?.points??account.points)+'</p>'+
+    '<p class="muted">'+(account.listed?'You’re visible to your class after you score.':'Your ranking is private until you opt in.')+'</p></div>'+
+    '<div class="actions">'+link(account.listed?'Edit profile':'Join the leaderboard','account','light')+btn('Refresh rankings','board-refresh','light')+'</div></section>'+
+    '<section class="section panel" id="ranking" aria-label="Rankings">'+content+'</section>';
+}
+async function loadBoard() {
+  if(!account||boardRequest) return;
+  const student=account.id;
+  boardRequest=(async()=>{
+    try {
+      await flushActivity();
+      const results=await accountApi('leaderboard');
+      if(account?.id===student) board=results;
+    } catch(error) {
+      if(account?.id===student) board={error:error.message};
+    }
+  })();
+  try {await boardRequest;} finally {boardRequest=null;}
+  if(account?.id===student&&routeParts()[0]==='leaderboard') render(false);
+}
+function formAvatar(form) {
+  return Object.fromEntries(['character','colour','emblem'].map(field=>[field,form.elements[field].value]));
+}
+function refreshAvatar(form) {
+  const preview=form.querySelector('[data-avatar-preview]');
+  if(preview) preview.innerHTML=avatarBadge(formAvatar(form),'avatar-large');
+  const alias=form.querySelector('[data-alias-preview]');
+  if(alias) {
+    const {adjective,noun,number}=form.elements;
+    alias.textContent=makeAlias(adjective.value,noun.value,number.value)||'Use up to two digits';
+  }
+}
+function randomiseAlias() {
+  const form=document.querySelector('#account-form');
+  if(!form) return;
+  form.elements.adjective.value=aliasAdjectives[Math.floor(Math.random()*aliasAdjectives.length)];
+  form.elements.noun.value=aliasNouns[Math.floor(Math.random()*aliasNouns.length)];
+  form.elements.number.value='';
+  refreshAvatar(form);
+}
+async function submitAccount(form) {
+  if(form.dataset.busy==='1') return;
+  const mode=form.dataset.accountMode;
+  const data=Object.fromEntries(new FormData(form));
+  if(mode==='signup'||mode==='profile') {
+    data.avatar=formAvatar(form);
+    data.listed=form.elements.listed.checked;
+  }
+  const payload=mode==='profile'?{avatar:data.avatar,listed:data.listed}:data;
+  const submit=form.querySelector('button[type="submit"]');
+  const note=form.querySelector('.form-note');
+  form.dataset.busy='1';
+  submit.disabled=true;
+  note.textContent=mode==='profile'?'Saving profile…':'Connecting to your account…';
+  try {
+    const result=await accountApi(mode,payload);
+    if(mode==='profile') {
+      account=result.student;
+      board=null;
+      renderAccountNav();
+      const avatar=document.querySelector('#profile-avatar');
+      if(avatar) avatar.innerHTML=avatarBadge(account.avatar,'avatar-large');
+      note.textContent='Profile saved.';
+    } else {
+      switchAccount(result);
+      go('account');
+    }
+  } catch(error) {
+    note.textContent=error.message;
+  } finally {
+    form.dataset.busy='0';
+    submit.disabled=false;
+  }
+}
+async function signOutAccount() {
+  const node=document.querySelector('#account-error');
+  const button=document.querySelector('[data-action="account-logout"]');
+  if(!account||!button||button.disabled) return;
+  button.disabled=true;
+  try {
+    await flushActivity();
+    await accountApi('logout',{});
+    switchAccount({student:null});
+    go('account');
+  } catch(error) {
+    node.textContent=error.message;
+    button.disabled=false;
+  }
+}
+document.addEventListener('submit',event=>{
+  if(event.target.id==='account-form') {
+    event.preventDefault();
+    submitAccount(event.target);
+  }
+});
+document.addEventListener('input',event=>{
+  if(event.target.form?.id==='account-form'&&event.target.type!=='password') refreshAvatar(event.target.form);
+});
+window.addEventListener('online',()=>flushActivity());
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='hidden'&&account) flushActivity();
+});
+</script>
 <script>'use strict';
 const main = document.querySelector('#main');
 const storageKey = 'psychology-quest-ia2-v1';
@@ -582,10 +936,14 @@ let filter = 'all';
 let searchTerm = '';
 let arcadeCourse = 'all';
 
+function updateXp() {document.querySelector('#top-xp').textContent=state.xp+' XP';}
 function save() {
-  try { localStorage.setItem(storageKey,JSON.stringify(state)); }
-  catch { storageWorks = false; }
-  document.querySelector('#top-xp').textContent = state.xp+' XP';
+  if(account) saveAccountDrafts();
+  else {
+    try {localStorage.setItem(storageKey,JSON.stringify(state));}
+    catch {storageWorks=false;}
+  }
+  updateXp();
 }
 const e = value => String(value ?? '').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const localDay = (date=new Date()) => [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');
@@ -602,6 +960,9 @@ function earn(key,points) {
   const added = Math.max(0,points-alreadyEarned);
   state.earned[key] = Math.max(points,alreadyEarned);
   state.xp += added;
+  if(added&&!key.startsWith('question:')&&!key.startsWith('lesson:')) {
+    trackActivity('award',key,{points});
+  }
   save();
   return added;
 }
@@ -676,7 +1037,7 @@ function world(course) {
     (tasks.length?'<section class="section">'+sectionTitle('Chapter challenge')+'<div class="grid two"><div class="panel dark"><h3>Boss quiz</h3><p>Up to eight questions across this chapter. Score at least 75% to clear it.</p>'+btn('Challenge the boss','boss','gold',course.id)+'</div><div class="panel"><h3>Exam practice</h3><p class="muted">Write an answer, reveal the plan and check it against the assessment objectives.</p>'+link('Open exam tasks','exam/'+course.id,'light')+'</div></div></section>':'');
 }
 function lessonPage(item) {
-  if(!state.visited[item.id] || state.last!==item.id) {state.visited[item.id]=true;state.last=item.id;save();}
+  if(!state.visited[item.id] || state.last!==item.id) {state.visited[item.id]=true;state.last=item.id;trackActivity('visit',item.id);save();}
   const course=courseById.get(item.course);
   const group=byCourse(item.course);
   const next=group[group.indexOf(item)+1];
@@ -744,6 +1105,7 @@ function answer(index) {
     state.days[localDay()]=true;
     save();
   }
+  trackActivity('answer',item.id,{choice:item.options[index],hint:run.hint,combo:run.combo});
   render(false);
   document.querySelector('#quiz-feedback')?.focus();
 }
@@ -759,6 +1121,7 @@ function advanceQuiz() {
   }
   run.finish=true;
   if(run.mode==='lesson') {
+    trackActivity('lesson',run.source,{points:run.score});
     state.best[run.source]=Math.max(state.best[run.source]||0,run.score);
     run.gain+=earn('lesson:'+run.source,run.score===run.pool.length?20:5);
   }
@@ -912,7 +1275,7 @@ function progressPage() {
     '<section class="section grid two"><div class="panel"><h2>Spaced-review queue</h2><p class="muted">'+due().length+' due now · '+state.stats.correct+' of '+state.stats.total+' quiz answers correct</p>'+btn('Review due questions','review')+'</div>'+
     '<div class="panel"><h2>Bookmarked lessons</h2>'+(saved.length?'<ul>'+saved.map(item=>'<li><a class="inline" href="#lesson/'+item.id+'">'+e(item.title)+'</a></li>').join('')+'</ul>':'<p class="muted">Bookmark any lesson to find it here.</p>')+'</div></section>'+
     '<section class="section">'+sectionTitle('Badges',badges.filter(item=>item[2]()).length+' of '+badges.length+' earned')+'<div class="grid badge-grid">'+badges.map(([name,description,unlocked])=>'<div class="panel badge '+(unlocked()?'':'locked')+'">'+tag(unlocked()?'Earned':'To unlock',unlocked()?'green':'')+'<p><b>'+e(name)+'</b></p><p class="muted">'+e(description)+'</p></div>').join('')+'</div></section>'+
-    '<section class="section panel"><h2>How progress is saved</h2><p class="muted">'+(storageWorks?'Experience, bookmarks and drafts are stored in this browser on this device.':'Storage is unavailable in this browser. Progress is available for the current session.')+' Quiz answers earn up to 10 XP per question. Revisit a missed answer today or a correct answer after a spaced interval.</p></section>';
+    '<section class="section panel"><h2>How progress is saved</h2><p class="muted">'+(account?'Signed-in progress and bookmarks sync to your account. Exam drafts stay in this browser.':storageWorks?'Guest progress, bookmarks and drafts stay in this browser.':'Storage is unavailable in this browser. Progress is available for the current session.')+' Quiz answers earn up to 10 XP per question. Revisit a missed answer today or a correct answer after a spaced interval.</p></section>';
 }
 function sourcesPage() {
   return banner('Teacher and student reference','Sources and course scope','Pearson Edexcel International A Level Psychology, specification Issue 6 for assessment from January 2026.')+
@@ -948,9 +1311,12 @@ function render(navigate=true) {
     exam:examPage,
     write:()=>task?writePage(task):examPage(),
     progress:progressPage,
+    account:accountPage,
+    leaderboard:leaderboardPage,
     sources:sourcesPage
   };
   main.innerHTML=(Object.hasOwn(pages,page)?pages[page]:home)();
+  renderAccountNav();
   const section=page==='play'?'arcade':page==='write'?'exam':['world','lesson',''].includes(page)?'home':page;
   for(const a of document.querySelectorAll('.top nav a')) {
     if(a.hash==='#'+section) a.setAttribute('aria-current','page');
@@ -963,7 +1329,11 @@ function render(navigate=true) {
 }
 function focusFeedback() {document.querySelector('#quiz-feedback,#game-feedback')?.focus();}
 const actions = {
-  star:id=>{if(state.starred[id]) delete state.starred[id]; else state.starred[id]=true;save();render(false);document.querySelector('[data-action="star"]')?.focus();},
+  star:id=>{if(state.starred[id]) delete state.starred[id]; else state.starred[id]=true;trackActivity('bookmark',id,{active:!!state.starred[id]});save();render(false);document.querySelector('[data-action="star"]')?.focus();},
+  'random-alias':randomiseAlias,
+  'account-logout':signOutAccount,
+  'account-sync':()=>flushActivity(),
+  'board-refresh':()=>loadBoard(),
   'lesson-quiz':id=>beginQuiz('lesson',id),
   boss:id=>beginQuiz('boss',id),
   daily:()=>beginQuiz('daily'),
@@ -1018,6 +1388,7 @@ document.addEventListener('keydown',event=>{
 window.addEventListener('hashchange',()=>render());
 save();
 render();
+initialiseAccounts();
 </script>
 </body>
 </html>

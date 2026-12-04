@@ -7,3 +7,28 @@
 @media(max-width:940px){.worlds{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{padding:32px;min-height:315px}.world{min-height:194px}.world h3{min-height:0}.three{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:680px){.top{flex-wrap:wrap;gap:8px;padding:12px 15px}.top nav{order:3;width:100%;justify-content:space-between;gap:2px}.top nav a{font-size:14px;padding:7px 9px}.brand{font-size:20px}main,.footer{width:calc(100% - 28px)}main{margin-top:18px}.hero{grid-template-columns:1fr;padding:27px 22px;min-height:0}.hero h1{font-size:43px}.hero p{font-size:17px}.orbit{display:none}.section{margin-top:25px}.section-head{display:block}.section-head p{margin-top:5px}.two,.three,.lesson-grid{grid-template-columns:1fr}.stat-grid,.badge-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.worlds{gap:9px}.world{padding:12px;min-height:200px}.world h3{font-size:21px;overflow-wrap:anywhere}.panel{padding:16px}.world .world-icon{width:32px;height:32px;font-size:19px}.world .tag{font-size:12px}.world-top{gap:4px}.page-banner{padding:18px}.footer{flex-wrap:wrap}.road a{gap:8px;padding:10px;grid-template-columns:33px 1fr auto}.road .number{width:31px;height:31px}.road h3{font-size:18px}.road p{font-size:14px}.road .tag{font-size:11px;padding:3px 5px}.match{gap:8px}.match .option{font-size:14px}.match .option kbd{display:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+.header-actions{display:flex;align-items:center;gap:8px}
+.top nav a[hidden],.account-link[hidden]{display:none}
+.account-link{display:flex;align-items:center;gap:7px;min-height:39px;padding:5px 9px;border:1px solid #485b7d;border-radius:10px;color:#fff;text-decoration:none;font-weight:750;font-size:15px;white-space:nowrap}
+.account-link:hover{background:#2b3d64}.account-link span:last-child{max-width:11ch;overflow:hidden;text-overflow:ellipsis}
+.avatar{position:relative;display:inline-grid;place-items:center;flex:none;width:32px;height:32px;border-radius:34%;background:var(--avatar-bg,#c4eddb);font-size:20px;line-height:1;box-shadow:inset 0 0 0 1px #192d4b18}
+.avatar>b{position:absolute;bottom:-3px;right:-3px;display:grid;place-items:center;border:2px solid white;background:#21375f;color:#ffd16a;border-radius:50%;width:15px;height:15px;font:700 11px/1 var(--body)}
+.avatar.avatar-large{width:88px;height:88px;font-size:53px}.avatar-large>b{width:27px;height:27px;font-size:17px}
+.account-tabs{margin-bottom:14px}.account-form{display:grid;gap:14px}.account-form>*+*{margin-top:0}
+.account-form h2,.profile-card h2{font-size:27px}
+.field{display:grid;gap:5px;font-weight:700;min-width:0}
+.field .search{width:100%;font-weight:500}.form-note,.account-note{color:var(--muted);font-size:15px;min-height:1.4em}
+.profile-grid{display:grid;grid-template-columns:1fr 1fr .85fr;gap:9px}.alias-builder{display:grid;gap:12px;padding:13px;background:#edf2fc;border-radius:11px}
+.alias-builder output{padding:3px 10px;background:#fff;border-radius:99px;color:var(--navy);font-weight:750;overflow-wrap:anywhere}
+.alias-builder .btn{min-height:32px;font-size:14px;padding:5px 9px}
+.avatar-builder{display:grid;grid-template-columns:100px 1fr;gap:10px;align-items:center;padding:12px 13px;background:#edf2fc;border-radius:11px}
+.avatar-fields{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;min-width:0}
+.avatar-fields .search{padding-inline:6px;font-size:15px}
+.join-board{display:flex;align-items:flex-start;gap:9px;padding:6px 0}.join-board input{width:18px;height:18px;margin-top:4px;accent-color:var(--green);flex:none}
+.profile-identity,.rank-player{display:flex;align-items:center;gap:13px}
+.points{font:700 38px/1.15 var(--heading);color:var(--navy);margin:4px 0}
+.ranking-table th:last-child,.ranking-table td:last-child{text-align:right}.ranking-table td{vertical-align:middle}
+.ranking-table .ranking-you{background:var(--mint)}.ranking-table{min-width:280px}
+@media(max-width:850px){.top nav a{padding-inline:7px}.account-link span:last-child{max-width:8ch}}
+@media(max-width:730px){.top{flex-wrap:wrap}.top nav{order:3;width:100%;justify-content:space-between}}
+@media(max-width:440px){.brand small{font-size:9px}.brand{gap:7px;font-size:17px}.brand-mark{width:32px;height:32px;font-size:21px}.header-actions{gap:4px}.account-link,.xp-pill{padding-inline:6px;font-size:13px}.account-link .avatar{width:23px;height:23px;font-size:15px}.top nav a{font-size:12px;padding-inline:4px}.avatar-builder{grid-template-columns:1fr}.avatar-builder [data-avatar-preview]{justify-self:center}.profile-grid{grid-template-columns:1fr 1fr}.profile-grid .field:last-child{grid-column:1/-1}}
