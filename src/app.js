@@ -75,13 +75,16 @@ const cleared = item => state.best[item.id]===item.questions.length;
 const mastery = list => list.filter(cleared).length;
 const due = () => questionBank.filter(question=>state.recalls[question.id]?.due<=localDay());
 const go = route => { if(location.hash==='#'+route) render(); else location.hash=route; };
-const btn = (label,action,style='',value='') => '<button type="button" class="btn '+style+'" data-action="'+e(action)+'" data-value="'+e(value)+'">'+e(label)+'</button>';
-const link = (label,url,style='')=>'<a class="btn '+style+'" href="#'+e(url)+'">'+e(label)+'</a>';
+const btn = (label,action,style='',value='',mark='') => '<button type="button" class="btn '+style+'" data-action="'+e(action)+'" data-value="'+e(value)+'">'+(mark?pictogram(mark):'')+e(label)+'</button>';
+const link = (label,url,style='',mark='')=>'<a class="btn '+style+'" href="#'+e(url)+'">'+(mark?pictogram(mark):'')+e(label)+'</a>';
 const tag = (content,style='')=>'<span class="tag '+style+'">'+e(content)+'</span>';
 const back = (label,url)=>'<a class="back" href="#'+e(url)+'">'+e(label)+'</a>';
 const list = items=>'<ul>'+items.map(item=>'<li>'+e(item)+'</li>').join('')+'</ul>';
-const progress = (now,total) => '<div class="progress-bar" role="progressbar" aria-label="Mastery" aria-valuemin="0" aria-valuemax="'+total+'" aria-valuenow="'+now+'"><span style="width:'+(now/total*100)+'%"></span></div>';
-const banner = (kicker,title,description) => '<div class="page-banner"><div class="eyebrow">'+e(kicker)+'</div><h1>'+e(title)+'</h1><p class="muted">'+e(description)+'</p></div>';
+const progress = (now,total,label='Mastery') => '<div class="progress-bar" role="progressbar" aria-label="'+e(label)+'" aria-valuemin="0" aria-valuemax="'+total+'" aria-valuenow="'+now+'"><span style="width:'+(now/total*100)+'%"></span></div>';
+const banner = (kicker,title,description,mark='',tone='violet') => '<div class="page-banner pictogram-banner theme-'+tone+'"><div><div class="eyebrow">'+e(kicker)+'</div><h1>'+e(title)+'</h1><p class="muted">'+e(description)+'</p></div>'+(mark?'<div class="banner-mark">'+pictogram(mark)+'</div>':'')+'</div>';
+const chapterTones = {development:'mint',crime:'peach',clinical:'rose',skills:'blue',year1:'violet'};
+const iconHeading = (level,label,mark,tone='violet') => '<h'+level+' class="icon-heading"><span class="heading-mark theme-'+tone+'">'+pictogram(mark)+'</span><span>'+e(label)+'</span></h'+level+'>';
+const feedbackIcon = (mark,content,tone) => '<span class="feedback-mark theme-'+tone+'">'+pictogram(mark)+'</span><span>'+content+'</span>';
 const sectionTitle = (title,description='') => '<div class="section-head"><h2>'+e(title)+'</h2>'+(description?'<p class="muted">'+e(description)+'</p>':'')+'</div>';
 const activeDays = () => Object.keys(state.days).length;
 const badges = [
@@ -99,57 +102,85 @@ const badges = [
  ['Final boss','Write and self-check the 20-mark synoptic challenge.',()=>Boolean(state.earned['exam:synoptic'])]
 ];
 
+const badgeMarks=['target','development','crime','clinical','skills','bolt','flame','star','match','timeline','exam','trophy'];
+
 function statsGrid() {
-  const currentLevel = 1+Math.floor(state.xp/100);
-  return '<div class="grid stat-grid">'+[[state.xp+' XP','Total experience'],['Level '+currentLevel,'Next level in '+(100-state.xp%100)+' XP'],[mastery(a2)+' / '+a2.length,'A2 lessons mastered'],[streak()+' day'+(streak()===1?'':'s'),'Study streak']].map(([number,label])=>'<div class="panel stat"><b>'+e(number)+'</b><span>'+e(label)+'</span></div>').join('')+'</div>';
+  const level=1+Math.floor(state.xp/100);
+  const days=streak();
+  const stats=[
+    ['star','violet',state.xp+' XP','Total experience'],
+    ['medal','peach','Level '+level,(100-state.xp%100)+' XP to the next level'],
+    ['target','mint',mastery(a2)+' / '+a2.length,'A2 lessons mastered'],
+    ['flame','rose',days+' day'+(days===1?'':'s'),'Study streak']
+  ];
+  return '<div class="grid stat-grid">'+stats.map(([mark,tone,number,label])=>'<div class="panel stat theme-'+tone+
+    '"><span class="stat-mark">'+pictogram(mark)+'</span><div><b>'+e(number)+'</b><span>'+e(label)+'</span></div></div>').join('')+'</div>';
 }
 function worldCard(course) {
-  const group = byCourse(course.id);
-  const count = mastery(group);
-  return '<a class="panel world '+course.theme+'" href="#world/'+course.id+'"><div class="world-top"><span class="world-icon" aria-hidden="true">'+course.icon+'</span>'+tag(course.paper+' · '+course.key)+'</div><h3>'+e(course.title)+'</h3><p class="muted">'+e(course.description)+'</p>'+progress(count,group.length)+'<small>'+count+' of '+group.length+' mastered</small></a>';
+  const group=byCourse(course.id);
+  const count=mastery(group);
+  return '<a class="panel world theme-'+chapterTones[course.id]+'" href="#world/'+course.id+'">'+
+    '<div class="world-art"><span class="world-icon">'+pictogram(course.id)+'</span>'+tag(course.paper+' · '+course.key)+'</div>'+
+    '<div class="world-info"><h3>'+e(course.title)+'</h3><p class="muted">'+e(course.description)+'</p>'+
+    '<div class="world-meter">'+progress(count,group.length)+'<small>'+count+' of '+group.length+' mastered</small></div></div></a>';
 }
 function home() {
-  const next = a2.find(item=>!cleared(item));
-  const resume = state.last && lessonById.has(state.last) && !cleared(lessonById.get(state.last)) ? lessonById.get(state.last) : next;
-  return '<section class="hero"><div><div class="eyebrow">Your Year 2 revision game</div><h1>Psychology Quest</h1><p>Follow your lessons, test what you remember and take on exam bosses for Units 3 and 4.</p><div class="actions">'+link(resume?(state.last?'Continue quest':'Start with attachment'):'Revisit the quest map',resume?'lesson/'+resume.id:'world/development','gold')+link('Open the arcade','arcade','ghost')+'</div></div><div class="orbit" aria-hidden="true"><i class="ring"></i><i class="ring"></i><i class="ring"></i><span class="core">Ψ</span><span class="orb one">✿</span><span class="orb two">⌕</span><span class="orb three">✚</span><span class="orb four">◇</span><span class="spark s1">✧</span><span class="spark s2">✦</span><span class="spark s3">✧</span></div></section>'+
-    '<section class="section" aria-label="Your progress">'+statsGrid()+'</section><section class="section">'+sectionTitle('The quest map','Follow the teaching sequence or jump to the chapter you need.')+'<div class="grid worlds">'+courses.slice(0,4).map(worldCard).join('')+'</div></section>'+
-    '<section class="section grid two"><div class="panel soft"><div class="eyebrow">Synoptic revision</div><h2>Year 1 toolkit</h2><p class="muted">Refresh the social, cognitive, biological and learning research you can use in A2 answers.</p>'+link('Open Year 1 toolkit','world/year1','light')+'</div><div class="panel dark"><div class="eyebrow">Spaced practice</div><h2>'+ (due().length?due().length+' questions due':'Daily Mix') +'</h2><p>'+ (due().length?'Revisit questions based on your previous answers.':'Play six mixed questions across A2, with a fresh set each day.') +'</p>'+btn(due().length?'Review questions':'Play Daily Mix',due().length?'review':'daily','gold')+'</div></section>';
+  const next=a2.find(item=>!cleared(item));
+  const recent=lessonById.get(state.last);
+  const resume=recent&&!cleared(recent)?recent:next;
+  const dueCount=due().length;
+  return '<section class="hero"><div class="hero-copy"><div class="eyebrow">Pearson Edexcel IA2</div><h1>Psychology <span>Quest</span></h1><p>Build your knowledge, practise under exam conditions and take on the chapter bosses.</p>'+
+    '<div class="actions">'+link(resume?(state.last?'Continue quest':'Start with attachment'):'Revisit the quest map',resume?'lesson/'+resume.id:'world/development','gold','play')+
+    link('Open the arcade','arcade','ghost','arcade')+'</div></div>'+
+    '<div class="hero-art" aria-hidden="true"><canvas data-scene="mind" width="1040" height="720"></canvas></div></section>'+
+    '<section class="section" aria-label="Your progress">'+statsGrid()+'</section>'+
+    '<section class="section">'+sectionTitle('The quest map','Follow the teaching sequence or jump to the chapter you need.')+
+    '<div class="grid worlds">'+courses.slice(0,4).map(worldCard).join('')+'</div></section>'+
+    '<section class="section grid two home-practice"><div class="panel quick-card theme-blue"><div class="quick-mark">'+pictogram('year1')+'</div><div><h2>Year 1 toolkit</h2><p class="muted">Refresh Year 1 research for synoptic answers.</p>'+
+    link('Open Year 1 toolkit','world/year1','light')+'</div></div>'+
+    '<div class="panel quick-card theme-peach"><div class="quick-mark">'+pictogram(dueCount?'refresh':'star')+'</div><div><h2>'+(dueCount?dueCount+' questions due':'Daily Mix')+'</h2><p class="muted">'+
+    (dueCount?'Revisit questions based on your previous answers.':'Play six mixed questions across A2.')+'</p>'+
+    btn(dueCount?'Review questions':'Play Daily Mix',dueCount?'review':'daily','light')+'</div></div></section>';
 }
 function world(course) {
   const group=byCourse(course.id);
   const count=mastery(group);
   const tasks=examTasks.filter(task=>task.course===course.id);
-  return back('Quest map','home')+banner(course.paper+' · Topic '+course.key,course.title,course.description)+
-    '<div class="panel toolbar"><div><strong>'+count+' of '+group.length+' mastered</strong><p class="muted">Answer every question correctly in a lesson quiz to master it.</p></div>'+link('Find exam practice','exam/'+course.id,'light')+'</div>'+
+  return back('Quest map','home')+banner(course.paper+' · Topic '+course.key,course.title,course.description,course.id,chapterTones[course.id])+
+    '<div class="panel toolbar chapter-progress theme-'+chapterTones[course.id]+'"><div><strong>'+count+' of '+group.length+' mastered</strong>'+progress(count,group.length)+'<p class="muted">Get every quiz question right to master a lesson.</p></div>'+link('Find exam practice','exam/'+course.id,'light','exam')+'</div>'+
     '<section class="section">'+sectionTitle('Lessons')+'<ol class="road">'+group.map((item,index)=>{
       const status=cleared(item)?tag('Mastered','green'):state.best[item.id]!==undefined?tag('Practised','gold'):state.visited[item.id]?tag('Opened'):tag('Ready');
-      return '<li><a class="panel click-card" href="#lesson/'+item.id+'"><span class="number" aria-hidden="true">'+(index+1)+'</span><div><h3>'+e(item.title)+'</h3><p class="muted">Specification '+e(item.spec)+'</p></div>'+status+'</a></li>';
+      return '<li><a class="panel click-card theme-'+chapterTones[course.id]+'" href="#lesson/'+item.id+'"><span class="number" aria-hidden="true">'+(cleared(item)?pictogram('check'):index+1)+'</span><div><h3>'+e(item.title)+'</h3><p class="muted">Specification '+e(item.spec)+'</p></div>'+status+'</a></li>';
     }).join('')+'</ol></section>'+
-    (tasks.length?'<section class="section">'+sectionTitle('Chapter challenge')+'<div class="grid two"><div class="panel dark"><h3>Boss quiz</h3><p>Up to eight questions across this chapter. Score at least 75% to clear it.</p>'+btn('Challenge the boss','boss','gold',course.id)+'</div><div class="panel"><h3>Exam practice</h3><p class="muted">Write an answer, reveal the plan and check it against the assessment objectives.</p>'+link('Open exam tasks','exam/'+course.id,'light')+'</div></div></section>':'');
+    (tasks.length?'<section class="section">'+sectionTitle('Chapter challenge')+'<div class="grid two"><div class="panel dark">'+iconHeading(3,'Boss quiz','shield','peach')+'<p>Up to eight questions across this chapter. Score at least 75% to clear it.</p>'+btn('Challenge the boss','boss','gold',course.id)+'</div><div class="panel">'+iconHeading(3,'Exam practice','exam','blue')+'<p class="muted">Write an answer, reveal the plan and check it against the assessment objectives.</p>'+link('Open exam tasks','exam/'+course.id,'light')+'</div></div></section>':'');
 }
 function lessonPage(item) {
   if(!state.visited[item.id] || state.last!==item.id) {state.visited[item.id]=true;state.last=item.id;trackActivity('visit',item.id);save();}
   const course=courseById.get(item.course);
   const group=byCourse(item.course);
   const next=group[group.indexOf(item)+1];
-  return back(course.title,'world/'+course.id)+banner(course.paper+' · '+item.spec,item.title,course.title)+
-    '<div class="lesson-grid"><article class="panel"><h2>What to remember</h2>'+list(item.notes)+'<div class="study-block"><h3>Evaluate the evidence</h3>'+list(item.evaluation)+'</div><div class="memory"><strong>Exam tip</strong><p>'+e(item.tip)+'</p></div><p class="source-note">Read alongside '+e(item.source)+'.</p></article>'+
-    '<aside class="panel"><h2>Recall cards</h2><p class="muted">Say the definition before revealing it.</p>'+item.terms.map(([term,definition])=>'<details class="study-block"><summary>'+e(term)+'</summary><p>'+e(definition)+'</p></details>').join('')+
-    '<div class="actions">'+btn('Play lesson quiz','lesson-quiz','',item.id)+btn(state.starred[item.id]?'Remove bookmark':'Bookmark lesson','star','light',item.id)+'</div></aside></div>'+
+  return back(course.title,'world/'+course.id)+banner(course.paper+' · '+item.spec,item.title,course.title,course.id,chapterTones[course.id])+
+    '<div class="lesson-grid"><article class="panel lesson-notes">'+iconHeading(2,'What to remember','year1','mint')+list(item.notes)+'<div class="study-block">'+iconHeading(3,'Evaluate the evidence','skills','blue')+list(item.evaluation)+'</div><div class="memory">'+iconHeading(3,'Exam tip','bulb','peach')+'<p>'+e(item.tip)+'</p></div><p class="source-note">Read alongside '+e(item.source)+'.</p></article>'+
+    '<aside class="panel recall-panel">'+iconHeading(2,'Recall cards','cards','violet')+'<p class="muted">Say the definition before revealing it.</p>'+item.terms.map(([term,definition])=>'<details class="study-block"><summary>'+e(term)+'</summary><p>'+e(definition)+'</p></details>').join('')+
+    '<div class="actions">'+btn('Play lesson quiz','lesson-quiz','',item.id,'play')+btn(state.starred[item.id]?'Remove bookmark':'Bookmark lesson','star','light',item.id,'bookmark')+'</div></aside></div>'+
     (item.id==='debates'?'<section class="section panel"><h2>Debate examples</h2><div class="table-wrap"><table><thead><tr><th>Debate</th><th>Developmental link</th><th>Comparison</th><th>Question to consider</th></tr></thead><tbody>'+debateTopics.map(row=>'<tr>'+row.map(cell=>'<td>'+e(cell)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div></section>':'')+
     '<section class="section toolbar">'+link('Back to chapter','world/'+course.id,'light')+(next?link('Next lesson', 'lesson/'+next.id,'light'):link('Take the chapter challenge','world/'+course.id,'light'))+'</section>';
 }
-const games = [
- ['✦','Daily Mix','Six questions from across the A2 chapters. Play a new set each day.','daily','Play Daily Mix'],
- ['◈','Recall Sprint','Eight mixed questions, instant feedback and an in-run streak.','sprint','Start sprint'],
- ['☍','Study Match','Pair psychological terms with their definitions.','match','Play matching game'],
- ['↕','Timeline','Put stages and processes into their correct order.','sequence','Play timeline'],
- ['◫','Flashcards','Say the answer, reveal it and decide whether to keep the card in rotation.','cards','Review flashcards'],
- ['↻','Spaced Review','Practise questions that are due based on your past answers.','review','Review due questions']
+const games=[
+  ['star','peach','Daily Mix','Six mixed questions across A2, with a fresh set each day.','daily','Play Daily Mix'],
+  ['bolt','violet','Recall Sprint','Eight mixed questions, instant feedback and a streak to beat.','sprint','Start sprint'],
+  ['match','mint','Study Match','Pair psychological terms with their definitions.','match','Play matching game'],
+  ['timeline','rose','Timeline','Put stages and processes into the correct order.','sequence','Play timeline'],
+  ['cards','blue','Flashcards','Say the definition, reveal it and choose whether to repeat the card.','cards','Review flashcards'],
+  ['refresh','violet','Spaced Review','Revisit questions when they are due.','review','Review due questions']
 ];
 function arcade() {
-  const choices = '<label for="game-course"><strong>Topic for Sprint, Match and Flashcards</strong></label><select class="search" id="game-course">'+[['all','All A2 topics'],...courses.map(course=>[course.id,course.title])].map(([id,name])=>'<option value="'+id+'"'+(arcadeCourse===id?' selected':'')+'>'+e(name)+'</option>').join('')+'</select>';
-  return banner('Practice games','The arcade','Switch up your revision. Each game trains a different kind of recall.')+'<div class="panel toolbar">'+choices+'</div><section class="section grid three">'+games.map(([icon,title,description,action,label])=>'<div class="panel game-card"><span class="game-icon" aria-hidden="true">'+icon+'</span><h3>'+e(title)+'</h3><p class="muted">'+e(description)+'</p>'+btn(action==='review'?label+' ('+due().length+')':label,action,action==='daily'?'gold':'')+'</div>').join('')+'</section>';
+  const choices='<label for="game-course"><strong>Topic for Sprint, Match and Flashcards</strong></label><select class="search" id="game-course">'+
+    [['all','All A2 topics'],...courses.map(course=>[course.id,course.title])].map(([id,name])=>'<option value="'+id+'"'+(arcadeCourse===id?' selected':'')+'>'+e(name)+'</option>').join('')+'</select>';
+  return banner('Practice games','The arcade','Choose a game to practise recall.','arcade','peach')+'<div class="panel arcade-filter toolbar">'+choices+
+    '</div><section class="section grid three arcade-grid">'+games.map(([mark,tone,title,description,action,label])=>'<div class="panel game-card theme-'+tone+
+    '"><div class="game-art"><span class="game-icon">'+pictogram(mark)+'</span></div><div class="game-info"><h3>'+e(title)+
+    '</h3><p class="muted">'+e(description)+'</p>'+btn(action==='review'?label+' ('+due().length+')':label,action,action==='daily'?'gold':'light')+'</div></div>').join('')+'</section>';
 }
 function quizTitle(mode,source) {
   if(mode==='lesson') return lessonById.get(source).title;
@@ -224,25 +255,25 @@ function advanceQuiz() {
 }
 function quiz() {
   const prefix=back(run.mode==='lesson'?'Back to lesson':run.mode==='boss'?'Back to chapter':'Back to arcade',run.destination);
-  if(!run.pool.length) return '<div class="practice">'+prefix+banner('Spaced practice','You’re caught up','Play a lesson quiz or a sprint to add questions to your review schedule.')+link('Open the quest map','home')+'</div>';
+  if(!run.pool.length) return '<div class="practice">'+prefix+banner('Spaced practice','You’re caught up','Play a lesson quiz or a sprint to add questions to your review schedule.','refresh','mint')+link('Open the quest map','home')+'</div>';
   if(run.finish) {
     const passed=run.mode==='boss'?run.score/run.pool.length>=.75:run.score===run.pool.length;
     const result=run.mode==='boss'?(passed?'Boss cleared':'Boss rematch available'):passed?'Perfect round':'Round complete';
     const related = run.mode==='lesson'?lessonById.get(run.source):null;
     const chapter = related?byCourse(related.course):[];
     const next = related?chapter[chapter.indexOf(related)+1]:null;
-    return '<div class="practice">'+prefix+'<section class="panel finished"><div class="eyebrow">'+e(run.title)+'</div><h1 id="result-title" tabindex="-1">'+result+'</h1><div class="chips">'+tag(run.score+' / '+run.pool.length+' correct','green')+tag('+'+run.gain+' XP','gold')+tag('Best streak '+run.maxCombo)+'</div>'+
+    return '<div class="practice">'+prefix+'<section class="panel finished"><div class="result-mark theme-'+(passed?'mint':'violet')+'">'+pictogram(passed?'trophy':'target')+'</div><div class="eyebrow">'+e(run.title)+'</div><h1 id="result-title" tabindex="-1">'+result+'</h1><div class="chips">'+tag(run.score+' / '+run.pool.length+' correct','green')+tag('+'+run.gain+' XP','gold')+tag('Best streak '+run.maxCombo)+'</div>'+
       (run.wrong.length?'<h2>Revisit these</h2><ul>'+run.wrong.map(item=>'<li><strong>'+e(item.correct)+'</strong> · '+e(item.why)+' <a class="inline" href="#lesson/'+item.lessonId+'">Review lesson</a></li>').join('')+'</ul>':'<p>Correct answers return later for spaced practice.</p>')+
       '<div class="actions">'+btn('Play again','replay','light')+(next?link('Next lesson','lesson/'+next.id):link('View progress','progress'))+'</div></section></div>';
   }
   const item=run.pool[run.index];
   const answered=run.chosen!==null;
   const correct=answered&&item.options[run.chosen]===item.correct;
-  return '<div class="practice">'+prefix+'<section class="panel"><div class="toolbar"><div class="eyebrow">'+e(run.title)+'</div><div class="chips">'+tag((run.index+1)+' / '+run.pool.length)+tag('Streak '+run.combo,'gold')+'</div></div>'+progress(run.index+(answered?1:0),run.pool.length)+
-    '<h1 id="question-prompt" tabindex="-1">'+e(item.prompt)+'</h1><div class="option-list">'+item.options.map((option,index)=>'<button type="button" class="option'+(answered&&option===item.correct?' good':answered&&index===run.chosen?' bad':'')+'" data-action="answer" data-value="'+index+'" '+(answered?'disabled':'')+'><kbd>'+(index+1)+'</kbd><span>'+e(option)+'</span></button>').join('')+'</div>'+
-    (!answered&&!run.hint?btn('Get a hint','hint','light'):'')+
-    (run.hint&&!answered?'<div id="quiz-feedback" class="feedback" tabindex="-1"><strong>Hint.</strong> '+e(item.hint)+'</div>':'')+
-    (answered?'<div id="quiz-feedback" class="feedback '+(correct?'good':'bad')+'" tabindex="-1"><strong>'+(correct?'Correct.':'Answer: '+e(item.correct)+'.')+'</strong> '+e(item.why)+'</div>'+btn(run.index+1===run.pool.length?'See results':'Next question','advance'):'')+'</section></div>';
+  return '<div class="practice">'+prefix+'<section class="panel quiz-panel"><div class="toolbar"><div class="quiz-label"><span class="heading-mark theme-violet">'+pictogram(run.mode==='boss'?'trophy':'target')+'</span><div class="eyebrow">'+e(run.title)+'</div></div><div class="chips">'+tag((run.index+1)+' / '+run.pool.length)+tag('Streak '+run.combo,'gold')+'</div></div>'+progress(run.index+(answered?1:0),run.pool.length,'Quiz progress')+
+    '<h1 id="question-prompt" tabindex="-1">'+e(item.prompt)+'</h1><div class="option-list">'+item.options.map((option,index)=>'<button type="button" class="option'+(answered&&option===item.correct?' good':answered&&index===run.chosen?' bad':'')+'" data-action="answer" data-value="'+index+'" '+(answered?'disabled':'')+'><kbd>'+(index+1)+'</kbd><span>'+e(option)+'</span>'+(answered&&option===item.correct?pictogram('check','option-result'):answered&&index===run.chosen?pictogram('cross','option-result'):'')+'</button>').join('')+'</div>'+
+    (!answered&&!run.hint?btn('Get a hint','hint','light','','bulb'):'')+
+    (run.hint&&!answered?'<div id="quiz-feedback" class="feedback visual-feedback" tabindex="-1">'+feedbackIcon('bulb','<strong>Hint.</strong> '+e(item.hint),'peach')+'</div>':'')+
+    (answered?'<div id="quiz-feedback" class="feedback visual-feedback '+(correct?'good':'bad')+'" tabindex="-1">'+feedbackIcon(correct?'check':'cross','<strong>'+(correct?'Correct.':'Answer: '+e(item.correct)+'.')+'</strong> '+e(item.why),correct?'mint':'rose')+'</div>'+btn(run.index+1===run.pool.length?'See results':'Next question','advance'):'')+'</section></div>';
 }
 function startMatch() {
   const sample=shuffle(activeCourseLessons()).slice(0,4);
@@ -270,7 +301,7 @@ function matchPick(side,index) {
 function matchPage() {
   const done=run.matched.length===run.pairs.length;
   const option=(side,index,label)=>'<button type="button" class="option '+(run.matched.includes(index)?'good':side==='left'&&run.selected===index?'selected':'')+'" data-action="match-'+side+'" data-value="'+index+'" '+(run.matched.includes(index)?'disabled':'')+'>'+e(label)+'</button>';
-  return '<div class="practice">'+back('Back to arcade','arcade')+banner('Matching game','Study Match','Select a term on the left and its definition on the right.')+'<div class="panel"><div class="toolbar"><strong>'+run.matched.length+' / '+run.pairs.length+' matched</strong>'+tag(run.attempts+' attempts')+'</div>'+
+  return '<div class="practice">'+back('Back to arcade','arcade')+banner('Matching game','Study Match','Select a term on the left and its definition on the right.','match','mint')+'<div class="panel"><div class="toolbar"><strong>'+run.matched.length+' / '+run.pairs.length+' matched</strong>'+tag(run.attempts+' attempts')+'</div>'+
     '<div class="match"><div><h3>Terms</h3>'+run.pairs.map(([term],i)=>option('left',i,term)).join('')+'</div><div><h3>Definitions</h3>'+run.right.map(i=>option('right',i,run.pairs[i][1])).join('')+'</div></div>'+
     '<p id="game-feedback" tabindex="-1" class="feedback '+(done?'good':'')+'">'+e(done?'Board cleared. +'+run.gain+' XP.':run.message)+'</p>'+(done?btn('New board','match'):'')+'</div></div>';
 }
@@ -289,7 +320,7 @@ function checkSequence() {
   if(run.solved) run.gain=earn('sequence:'+run.index,run.attempts===1?24:14);
 }
 function sequencePage() {
-  return '<div class="practice">'+back('Back to arcade','arcade')+banner('Ordering game','Timeline','Select each item in the order it should appear.')+'<div class="panel"><div class="toolbar"><h2>'+e(run.item.title)+'</h2>'+tag((run.index+1)+' of '+sequences.length)+'</div><div class="order">'+
+  return '<div class="practice">'+back('Back to arcade','arcade')+banner('Ordering game','Timeline','Select each item in the order it should appear.','timeline','rose')+'<div class="panel"><div class="toolbar"><h2>'+e(run.item.title)+'</h2>'+tag((run.index+1)+' of '+sequences.length)+'</div><div class="order">'+
       run.options.map((item,index)=>'<button type="button" class="option '+(run.selected.includes(item)?'selected':'')+'" data-action="sequence-pick" data-value="'+index+'" '+(run.solved||run.selected.includes(item)?'disabled':'')+'>'+e(item)+'</button>').join('')+'</div><h3>Your order</h3>'+
       (run.selected.length?'<ol>'+run.selected.map(item=>'<li>'+e(item)+'</li>').join('')+'</ol>':'<p class="muted">Choose the first item.</p>')+
       (run.checked?'<p id="game-feedback" tabindex="-1" class="feedback '+(run.solved?'good':'bad')+'">'+e(run.solved?run.item.why+' +'+run.gain+' XP.':'Some items are out of order. Undo a choice or start again.')+'</p>':'')+
@@ -309,7 +340,7 @@ function gradeCard(known) {
 }
 function cardsPage() {
   const card=run.pool[0];
-  return '<div class="practice">'+back('Back to arcade','arcade')+banner('Active recall','Flashcards','Say the answer before revealing it.')+'<section class="panel">'+
+  return '<div class="practice">'+back('Back to arcade','arcade')+banner('Active recall','Flashcards','Say the answer before revealing it.','cards','blue')+'<section class="panel">'+
     (card?'<div class="toolbar">'+tag(run.pool.length+' left')+tag(run.known+' remembered','green')+'</div><h2>'+e(card.term)+'</h2>'+
       (run.revealed?'<p id="game-feedback" tabindex="-1" class="feedback">'+e(card.definition)+'</p><a class="inline" href="#lesson/'+card.lessonId+'">Review the lesson</a><div class="actions">'+btn('I remembered','card-known')+btn('Show me again','card-repeat','light')+'</div>':btn('Reveal definition','card-flip')) :
       '<h2>Deck complete</h2><p>'+run.known+' remembered · '+run.missed.length+' to revisit · +'+run.gain+' XP</p><div class="actions">'+(run.missed.length?btn('Retry missed cards','cards-missed'):'')+btn('New deck','cards','light')+'</div>')+'</section></div>';
@@ -332,7 +363,7 @@ function examResults() {
   return shown.length?shown.map(task=>'<a class="panel result-card click-card" href="#write/'+task.id+'"><div class="chips">'+tag(courseById.get(task.course).paper)+tag(task.marks+' marks','gold')+(state.earned['exam:'+task.id]?tag('Self-checked','green'):'')+'</div><h3>'+e(task.title)+'</h3><p class="muted">'+e(task.format)+'</p><p>'+e(task.ao)+'</p></a>').join(''):'<p class="empty">No practice tasks match these filters.</p>';
 }
 function examPage() {
-  return banner('Exam practice','Exam lab','Try an original exam-style prompt. Reveal a suggested plan and self-check your response.')+
+  return banner('Exam practice','Exam lab','Try an original exam-style prompt. Reveal a suggested plan and self-check your response.','exam','blue')+
     '<div class="grid two"><section class="panel"><h2>Unit 3 · WPS03</h2><p>90 minutes · 64 marks</p><p class="muted">Section A is Developmental Psychology (32). For this route, answer Criminological Psychology in Section B (32). Both sets include short answers and two extended 8-mark questions.</p></section>'+
     '<section class="panel"><h2>Unit 4 · WPS04</h2><p>120 minutes · 96 marks</p><p class="muted">Answer all sections. A and B cover Clinical Psychology (32 + 16). C, D and E cover methods (20), a key question (8) and a synoptic essay (20).</p></section></div>'+
     '<section class="section">'+sectionTitle('Practice tasks')+'<div class="filters" aria-label="Filter exam tasks">'+[['all','All topics'],...courses.slice(0,4).map(course=>[course.id,course.title])].map(([id,title])=>'<button type="button" class="btn light" data-action="exam-filter" data-value="'+id+'" aria-pressed="'+(filter===id)+'">'+e(title)+'</button>').join('')+'<label class="sr" for="exam-search">Search practice tasks</label><input id="exam-search" type="search" class="search" placeholder="Search practice tasks" value="'+e(searchTerm)+'"></div><div id="exam-results" class="grid three">'+examResults()+'</div></section>'+
@@ -353,7 +384,7 @@ function updateTimer() {
 function writePage(task) {
   const done=Boolean(state.earned['exam:'+task.id]);
   const draft=state.written[task.id];
-  return '<div class="practice">'+back('Back to exam lab','exam/'+task.course)+banner(task.format,task.title,task.ao)+
+  return '<div class="practice">'+back('Back to exam lab','exam/'+task.course)+banner(task.format,task.title,task.ao,'exam','blue')+
     '<section class="panel"><div class="toolbar"><div class="chips">'+tag(task.marks+' marks','gold')+tag(task.time+' min suggested')+(done?tag('Self-checked','green'):'')+'</div><div class="actions">'+btn(examTimer?'Restart timer':'Start timer','timer','light')+'<span id="exam-timer" class="tag gold timer" '+(examTimer?'':'hidden')+'>'+e(examTimer?timerText():'')+'</span></div></div>'+
     '<h2>'+e(task.prompt)+'</h2><details class="study-block"><summary>Show a hint</summary><p>'+e(task.hint)+'</p></details>'+
     '<label for="exam-draft"><strong>Your answer</strong></label><textarea id="exam-draft" maxlength="16000" placeholder="Write your response or plan here…">'+e(draft)+'</textarea><p class="source-note">Drafts stay in this browser. The checklist is for self-assessment.</p>'+
@@ -362,10 +393,15 @@ function writePage(task) {
 }
 function progressPage() {
   const saved=lessons.filter(item=>state.starred[item.id]);
-  return banner('Your activity','Progress','Track your mastery, revisit topics and see how many badges you have earned.')+statsGrid()+
-    '<section class="section grid two"><div class="panel"><h2>Spaced-review queue</h2><p class="muted">'+due().length+' due now · '+state.stats.correct+' of '+state.stats.total+' quiz answers correct</p>'+btn('Review due questions','review')+'</div>'+
-    '<div class="panel"><h2>Bookmarked lessons</h2>'+(saved.length?'<ul>'+saved.map(item=>'<li><a class="inline" href="#lesson/'+item.id+'">'+e(item.title)+'</a></li>').join('')+'</ul>':'<p class="muted">Bookmark any lesson to find it here.</p>')+'</div></section>'+
-    '<section class="section">'+sectionTitle('Badges',badges.filter(item=>item[2]()).length+' of '+badges.length+' earned')+'<div class="grid badge-grid">'+badges.map(([name,description,unlocked])=>'<div class="panel badge '+(unlocked()?'':'locked')+'">'+tag(unlocked()?'Earned':'To unlock',unlocked()?'green':'')+'<p><b>'+e(name)+'</b></p><p class="muted">'+e(description)+'</p></div>').join('')+'</div></section>'+
+  return banner('Your activity','Progress','Track your mastery, revisit topics and see how many badges you have earned.','chart','mint')+statsGrid()+
+    '<section class="section grid two"><div class="panel">'+iconHeading(2,'Spaced-review queue','refresh','mint')+'<p class="muted">'+due().length+' due now · '+state.stats.correct+' of '+state.stats.total+' quiz answers correct</p>'+btn('Review due questions','review')+'</div>'+
+    '<div class="panel">'+iconHeading(2,'Bookmarked lessons','bookmark','violet')+(saved.length?'<ul>'+saved.map(item=>'<li><a class="inline" href="#lesson/'+item.id+'">'+e(item.title)+'</a></li>').join('')+'</ul>':'<p class="muted">Bookmark any lesson to find it here.</p>')+'</div></section>'+
+    '<section class="section">'+sectionTitle('Badges',badges.filter(item=>item[2]()).length+' of '+badges.length+' earned')+'<div class="grid badge-grid">'+badges.map(([name,description,unlocked],index)=>{
+      const earned=unlocked();
+      return '<div class="panel badge theme-'+['violet','mint','peach','rose','blue'][index%5]+(earned?' earned':' locked')+
+        '"><div class="badge-top"><span class="badge-mark">'+pictogram(badgeMarks[index])+'</span>'+tag(earned?'Earned':'To unlock',earned?'green':'')+
+        '</div><p><b>'+e(name)+'</b></p><p class="muted">'+e(description)+'</p></div>';
+    }).join('')+'</div></section>'+
     '<section class="section panel"><h2>How progress is saved</h2><p class="muted">'+(account?'Signed-in progress and bookmarks sync to your account. Exam drafts stay in this browser.':storageWorks?'Guest progress, bookmarks and drafts stay in this browser.':'Storage is unavailable in this browser. Progress is available for the current session.')+' Quiz answers earn up to 10 XP per question. Revisit a missed answer today or a correct answer after a spaced interval.</p></section>';
 }
 function sourcesPage() {
@@ -408,6 +444,7 @@ function render(navigate=true) {
   };
   main.innerHTML=(Object.hasOwn(pages,page)?pages[page]:home)();
   renderAccountNav();
+  paintVisuals();
   const section=page==='play'?'arcade':page==='write'?'exam':['world','lesson',''].includes(page)?'home':page;
   for(const a of document.querySelectorAll('.top nav a')) {
     if(a.hash==='#'+section) a.setAttribute('aria-current','page');

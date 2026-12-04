@@ -125,12 +125,17 @@ function avatarBadge(avatar,size='') {
   return '<span class="avatar '+size+'" style="--avatar-bg:'+avatarColours[chosen.colour][0]+'" aria-hidden="true">'+
     '<span>'+avatarCharacters[chosen.character][0]+'</span><b>'+avatarEmblems[chosen.emblem][0]+'</b></span>';
 }
+function avatarGroup(name,title,choices,value,sample) {
+  return '<fieldset class="avatar-choice-group"><legend>'+e(title)+'</legend><div class="avatar-choices">'+
+    Object.entries(choices).map(([key,[visual,label]])=>'<label class="avatar-choice" title="'+e(label)+'">'+
+    '<input class="sr" type="radio" name="'+name+'" value="'+key+'" aria-label="'+e(label)+'"'+(key===value?' checked':'')+
+    '><span aria-hidden="true">'+sample(visual)+'</span></label>').join('')+'</div></fieldset>';
+}
 function avatarFields(avatar) {
-  const options=values=>Object.entries(values).map(([key,value])=>[key,value[1]]);
   return '<div class="avatar-builder"><div data-avatar-preview>'+avatarBadge(avatar,'avatar-large')+'</div>'+
-    '<div class="avatar-fields">'+selectField('character','Character',options(avatarCharacters),avatar.character)+
-      selectField('colour','Background',options(avatarColours),avatar.colour)+
-      selectField('emblem','Emblem',options(avatarEmblems),avatar.emblem)+'</div></div>';
+    '<div class="avatar-options">'+avatarGroup('character','Character',avatarCharacters,avatar.character,e)+
+    avatarGroup('colour','Background',avatarColours,avatar.colour,colour=>'<i style="--swatch:'+colour+'"></i>')+
+    avatarGroup('emblem','Emblem',avatarEmblems,avatar.emblem,e)+'</div></div>';
 }
 function aliasBuilder() {
   const pairs=values=>values.map(value=>[value,value]);
@@ -145,7 +150,7 @@ function accountPage() {
   if(!accountReady) return banner('Class account','Checking your session','Your account will appear here once connected.');
   const [,mode]=routeParts();
   const error='<p id="account-error" class="account-note" role="status">'+e(accountError)+'</p>';
-  if(account) return banner('Class account','Your profile','Build your avatar and choose whether to appear on the leaderboard.')+
+  if(account) return banner('Class account','Your profile','Build your avatar and choose whether to appear on the leaderboard.','person','violet')+
     '<div class="grid two"><section class="panel profile-card"><div class="profile-identity"><div id="profile-avatar">'+avatarBadge(account.avatar,'avatar-large')+
     '</div><div><h2>'+e(account.alias)+'</h2><p class="muted">'+e(account.className)+'</p></div></div><p id="sync-label" class="muted" role="status">'+e(syncLabel)+'</p>'+
     '<p>Quiz progress and bookmarks follow your account. Written exam drafts stay in this browser.</p>'+
@@ -158,7 +163,7 @@ function accountPage() {
   const title=signup?'Create your student account':recover?'Reset your passphrase':'Sign in to Psychology Quest';
   const intro=signup?'Ask your teacher for a class code, then pick the alias and avatar your classmates can see.':
     recover?'Ask your teacher for a one-time recovery code.':'Save your progress and see how your class is doing.';
-  return '<div class="practice">'+banner('Class account',title,intro)+
+  return '<div class="practice">'+banner('Class account',title,intro,'person','violet')+
     '<div class="actions account-tabs">'+link('Sign in','account',tab==='login'?'':'light')+
     link('Join a class','account/join',signup?'':'light')+link('Reset passphrase','account/recover',recover?'':'light')+'</div>'+
     '<form id="account-form" data-account-mode="'+tab+'" class="panel account-form">'+
@@ -182,15 +187,15 @@ function renderAccountNav() {
 function leaderboardPage() {
   const description='Earn 10 points the first time you answer each quiz question correctly. Your class sees your alias and avatar if you choose to join.';
   if(!accountsEnabled) return banner('School edition','Class leaderboard','Open the school-hosted app to see the leaderboard.');
-  if(!account) return banner('Class account','Class leaderboard',description)+link('Sign in to your class','account');
+  if(!account) return banner('Class account','Class leaderboard',description,'trophy','peach')+link('Sign in to your class','account');
   if(!board&&!boardRequest) queueMicrotask(loadBoard);
   const content=board?.error?'<p class="empty">'+e(board.error)+'</p>':board?.entries.length?
     '<div class="table-wrap"><table class="ranking-table"><thead><tr><th scope="col">Rank</th><th scope="col">Player</th><th scope="col">Quiz points</th></tr></thead><tbody>'+
-    board.entries.map(entry=>'<tr'+(entry.isYou?' class="ranking-you"':'')+'><td>'+entry.rank+'</td><td><div class="rank-player">'+
+    board.entries.map(entry=>'<tr'+(entry.isYou?' class="ranking-you"':'')+'><td><span class="rank-number rank-'+Math.min(entry.rank,4)+'">'+entry.rank+'</span></td><td><div class="rank-player">'+
       avatarBadge(entry.avatar)+'<strong>'+e(entry.alias)+'</strong>'+(entry.isYou?tag('You','green'):'')+
       '</div></td><td>'+entry.points+'</td></tr>').join('')+'</tbody></table></div>':
     '<p class="empty">'+(board?'No one has joined the board and scored yet.':'Loading your class leaderboard…')+'</p>';
-  return banner(account.className,'Class leaderboard',description)+
+  return banner(account.className,'Class leaderboard',description,'trophy','peach')+
     '<section class="panel toolbar"><div><strong>Your quiz points</strong><p class="points">'+(board?.points??account.points)+'</p>'+
     '<p class="muted">'+(account.listed?'You’re visible to your class after you score.':'Your ranking is private until you opt in.')+'</p></div>'+
     '<div class="actions">'+link(account.listed?'Edit profile':'Join the leaderboard','account','light')+btn('Refresh rankings','board-refresh','light')+'</div></section>'+

@@ -1,9 +1,9 @@
 const courses = [
-  {id:'development', key:'E', paper:'WPS03', title:'Developmental psychology', icon:'✿', theme:'', description:'Attachment, thinking, language and the science of growing up.'},
-  {id:'crime', key:'F', paper:'WPS03', title:'Criminological psychology', icon:'⌕', theme:'gold-world', description:'Offending, eyewitness memory, juries and rehabilitation.'},
-  {id:'clinical', key:'H', paper:'WPS04', title:'Clinical psychology', icon:'✚', theme:'lav-world', description:'Diagnosis, schizophrenia, anorexia and clinical evidence.'},
-  {id:'skills', key:'I', paper:'WPS04', title:'Psychological skills', icon:'◇', theme:'blue-world', description:'Research methods, data skills, key questions and synoptic debates.'},
-  {id:'year1', key:'A–D', paper:'IAS', title:'Year 1 synoptic toolkit', icon:'↔', theme:'blue-world', description:'Bring social, cognitive, biological and learning psychology into your A2 answers.'}
+  {id:'development', key:'E', paper:'WPS03', title:'Developmental psychology', description:'Attachment, thinking, language and the science of growing up.'},
+  {id:'crime', key:'F', paper:'WPS03', title:'Criminological psychology', description:'Offending, eyewitness memory, juries and rehabilitation.'},
+  {id:'clinical', key:'H', paper:'WPS04', title:'Clinical psychology', description:'Diagnosis, schizophrenia, anorexia and clinical evidence.'},
+  {id:'skills', key:'I', paper:'WPS04', title:'Psychological skills', description:'Research methods, data skills, key questions and synoptic debates.'},
+  {id:'year1', key:'A–D', paper:'IAS', title:'Year 1 synoptic toolkit', description:'Bring social, cognitive, biological and learning psychology into your A2 answers.'}
 ];
 const lessons = [];
 function lesson(course,id,title,spec,source,notes,terms,evaluation,tip,questions) {
